@@ -1,0 +1,84 @@
+class Room {
+  constructor(number, type) {
+    this.number = number;
+    this.type = type;
+    this.isOccupied = false;
+    this.guestName = null;
+  }
+}
+
+class Hotel {
+  constructor(name) {
+    this.name = name;
+    this.rooms = [];
+  }
+
+  addRooms(rooms) {
+    this.rooms.push(...rooms);
+  }
+
+  checkIn(roomNumber, guestName) {
+    const room = this.rooms.find(r => r.number === roomNumber);
+    if (room && !room.isOccupied) {
+      room.isOccupied = true;
+      room.guestName = guestName;
+      console.log(`${guestName} checked into Room ${roomNumber}.`);
+    } else {
+      console.log(`Room ${roomNumber} is unavailable or invalid.`);
+    }
+  }
+
+  checkOut(roomNumber) {
+    const room = this.rooms.find(r => r.number === roomNumber);
+    if (room && room.isOccupied) {
+      console.log(`${room.guestName} checked out of Room ${roomNumber}.`);
+      room.isOccupied = false;
+      room.guestName = null;
+    } else {
+      console.log(`Room ${roomNumber} is already available or invalid.`);
+    }
+  }
+
+  getAvailableRooms() {
+    return this.rooms.filter(r => !r.isOccupied);
+  }
+
+  getOccupiedRooms() {
+    return this.rooms.filter(r => r.isOccupied);
+  }
+
+  printSummary() {
+    const total = this.rooms.length;
+    const occupied = this.getOccupiedRooms().length;
+    const available = total - occupied;
+    
+    console.log(`\n--- ${this.name} Occupancy Summary ---`);
+    console.log(`Total Rooms: ${total} | Occupied: ${occupied} | Available: ${available}`);
+    console.log(`Available: ${this.getAvailableRooms().map(r => r.number).join(", ") || "None"}`);
+    console.log(`Occupied: ${this.getOccupiedRooms().map(r => `${r.number} (${r.guestName})`).join(", ") || "None"}`);
+    console.log(`-------------------------------------\n`);
+  }
+}
+
+// Console Interaction
+const myHotel = new Hotel("JavaScript Inn");
+
+myHotel.addRooms([
+  new Room(101, "single"),
+  new Room(102, "double"),
+  new Room(201, "suite"),
+  new Room(202, "suite")
+]);
+
+myHotel.printSummary();
+
+myHotel.checkIn(101, "Alice");
+myHotel.checkIn(201, "Bob");
+myHotel.checkIn(101, "Charlie"); 
+
+myHotel.printSummary();
+
+myHotel.checkOut(101);
+myHotel.checkIn(102, "Charlie");
+
+myHotel.printSummary();
